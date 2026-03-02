@@ -63,7 +63,53 @@ public class MenuService {
      */
     public MenuResponse createMenu(MenuRequest request) {
         // TODO: Implement this method
-        return null;
+        if (request.getRestaurantId() == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+        if (request.getDate() == null) {
+            throw new InvalidRequestException("Date must not be null");
+        }
+        if (request.getMealType() == null) {
+            throw new InvalidRequestException("Meal type must not be null");
+        }
+        if (request.getMenuItemIds() == null || request.getMenuItemIds().isEmpty()) {
+            throw new InvalidRequestException("Menu items list must not be null or empty");
+        }
+
+        // --- Verify Restaurant Exists ---
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // --- Verify Menu Items Exist ---
+        List<MenuItem> menuItems = menuItemRepository.findAllById(request.getMenuItemIds());
+
+        if (menuItems.size() != request.getMenuItemIds().size()) {
+            throw new ResourceNotFoundException("Some menu items do not exist");
+        }
+
+        // --- Prevent Duplicate Menu ---
+        boolean exists = menuRepository.existsByRestaurantIdAndDateAndMealType(
+                request.getRestaurantId(),
+                request.getDate(),
+                request.getMealType()
+        );
+
+        if (exists) {
+            throw new DuplicateResourceException("Menu already exists for this restaurant, date, and meal type");
+        }
+
+        // --- Create Menu Entity ---
+        Menu menu = new Menu();
+        menu.setRestaurant(restaurant);
+        menu.setDate(request.getDate());
+        menu.setMealType(request.getMealType());
+        menu.setMenuItems(new HashSet<>(menuItems));
+
+        // --- Save to Database ---
+        menu = menuRepository.save(menu);
+
+        // --- Return Response ---
+        return new MenuResponse("Menu created successfully", menu.getId());
     }
 
     /**
@@ -76,7 +122,17 @@ public class MenuService {
      */
     public MenuResponse getMenuById(Long id) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate input
+        if (id == null) {
+            throw new InvalidRequestException("Menu ID must not be null");
+        }
+
+        // 2. Fetch menu from repository
+        Menu menu = menuRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu not found"));
+
+        // 3. Convert to MenuResponse
+        return menu.toMenuResponse();
     }
 
     /**
@@ -91,7 +147,16 @@ public class MenuService {
      */
     public List<MenuResponse> getAllMenus() {
         // TODO: Implement this method
-        return null;
+        // 1. Fetch all menus from the repository
+        List<Menu> menus = menuRepository.findAll();
+
+        // 2. Convert each one to MenuResponse using toMenuResponse()
+        List<MenuResponse> responses = menus.stream()
+                .map(Menu::toMenuResponse)
+                .collect(Collectors.toList());
+
+        // 3. Return the list
+        return responses;
     }
 
     /**
@@ -104,7 +169,17 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByRestaurantId(Long restaurantId) {
         // TODO: Implement this method
-        return null;
+        // 1. Verify restaurant exists
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // 2. Fetch menus for the restaurant
+        List<Menu> menus = menuRepository.findByRestaurantId(restaurantId);
+
+        // 3. Convert each Menu to MenuResponse
+        return menus.stream()
+                .map(Menu::toMenuResponse)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -116,7 +191,18 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByDate(LocalDate date) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate input
+        if (date == null) {
+            throw new InvalidRequestException("Date must not be null");
+        }
+
+        // 2. Fetch menus for the given date
+        List<Menu> menus = menuRepository.findByDate(date);
+
+        // 3. Convert each Menu to MenuResponse
+        return menus.stream()
+                .map(Menu::toMenuResponse)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -129,7 +215,25 @@ public class MenuService {
      */
     public List<MenuResponse> getMenusByRestaurantIdAndDate(Long restaurantId, LocalDate date) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate input
+        if (restaurantId == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+        if (date == null) {
+            throw new InvalidRequestException("Date must not be null");
+        }
+
+        // 2. Verify restaurant exists
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // 3. Fetch menus for the given restaurant and date
+        List<Menu> menus = menuRepository.findByRestaurantIdAndDate(restaurantId, date);
+
+        // 4. Convert each Menu to MenuResponse
+        return menus.stream()
+                .map(Menu::toMenuResponse)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -149,7 +253,62 @@ public class MenuService {
      */
     public MenuResponse updateMenu(Long id, MenuRequest request) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate input
+        if (id == null) {
+            throw new InvalidRequestException("Menu ID must not be null");
+        }
+        if (request == null) {
+            throw new InvalidRequestException("Menu request must not be null");
+        }
+        if (request.getRestaurantId() == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+        if (request.getDate() == null) {
+            throw new InvalidRequestException("Date must not be null");
+        }
+        if (request.getMealType() == null) {
+            throw new InvalidRequestException("Meal type must not be null");
+        }
+        if (request.getMenuItemIds() == null || request.getMenuItemIds().isEmpty()) {
+            throw new InvalidRequestException("Menu items list must not be null or empty");
+        }
+
+        // 2. Fetch existing menu
+        Menu menu = menuRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu not found"));
+
+        // 3. Verify restaurant exists
+        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // 4. Verify all menu items exist
+        List<MenuItem> menuItems = menuItemRepository.findAllById(request.getMenuItemIds());
+        if (menuItems.size() != request.getMenuItemIds().size()) {
+            throw new ResourceNotFoundException("Some menu items do not exist");
+        }
+
+        // 5. Check for duplicate menu (exclude current menu)
+        boolean duplicateExists = menuRepository.existsByRestaurantIdAndDateAndMealTypeAndIdNot(
+                request.getRestaurantId(),
+                request.getDate(),
+                request.getMealType(),
+                id
+        );
+        if (duplicateExists) {
+            throw new DuplicateResourceException("Menu already exists for this restaurant, date, and meal type");
+        }
+
+        // 6. Update menu entity
+        menu.setRestaurant(restaurant);
+        menu.setDate(request.getDate());
+        menu.setMealType(request.getMealType());
+        menu.setMenuItems(new HashSet<>(menuItems));
+
+        // 7. Save updated menu
+        menu = menuRepository.save(menu);
+
+        // 8. Return response
+        return menu.toMenuResponse();
     }
 
     /**
@@ -161,6 +320,17 @@ public class MenuService {
      */
     public void deleteMenu(Long id) {
         // TODO: Implement this method
+        // 1. Validate input
+        if (id == null) {
+            throw new InvalidRequestException("Menu ID must not be null");
+        }
+
+        // 2. Fetch the menu
+        Menu menu = menuRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu not found"));
+
+        // 3. Delete the menu
+        menuRepository.delete(menu);
     }
 
     // ═══════════════════════════════════════════════════════════════

@@ -38,7 +38,31 @@ public class MenuItemService {
      */
     public MenuItem createMenuItem(MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate name
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new InvalidRequestException("Menu item name cannot be empty");
+        }
+
+        // 2. Validate price
+        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidRequestException("Menu item price must be greater than 0");
+        }
+
+        // 3. Validate category
+        if (request.getCategory() == null) {
+            throw new InvalidRequestException("Menu item category cannot be null");
+        }
+
+        // 4. Create a new MenuItem object
+        MenuItem menuItem = new MenuItem();
+        menuItem.setId(null); // Ensure ID is null for new entity
+        menuItem.setName(request.getName());
+        menuItem.setPrice(request.getPrice());
+        menuItem.setCategory(request.getCategory());
+        menuItem.setDescription(request.getDescription()); // optional field
+
+        // 5. Save and return
+        return menuItemRepository.save(menuItem);
     }
 
     /**
@@ -51,7 +75,14 @@ public class MenuItemService {
      */
     public MenuItem getMenuItemById(Long id) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate ID
+        if (id == null) {
+            throw new InvalidRequestException("Menu item ID must not be null");
+        }
+
+        // 2. Fetch from repository
+        return menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
     }
 
     /**
@@ -61,7 +92,13 @@ public class MenuItemService {
      */
     public List<MenuItem> getAllMenuItems() {
         // TODO: Implement this method
-        return null;
+        List<MenuItem> menuItems = menuItemRepository.findAll();
+
+        if (menuItems.isEmpty()) {
+            throw new ResourceNotFoundException("No menu items found");
+        }
+
+        return menuItems;
     }
 
     /**
@@ -79,7 +116,44 @@ public class MenuItemService {
      */
     public MenuItem updateMenuItem(Long id, MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate ID
+        if (id == null) {
+            throw new InvalidRequestException("Menu item ID must not be null");
+        }
+
+        // 2. Validate request
+        if (request == null) {
+            throw new InvalidRequestException("Menu item request must not be null");
+        }
+
+        // 3. Validate name
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new InvalidRequestException("Menu item name cannot be empty");
+        }
+
+        // 4. Validate price
+        if (request.getPrice() == null ||
+                request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidRequestException("Menu item price must be greater than 0");
+        }
+
+        // 5. Validate category
+        if (request.getCategory() == null) {
+            throw new InvalidRequestException("Menu item category cannot be null");
+        }
+
+        // 6. Fetch existing menu item
+        MenuItem menuItem = menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
+
+        // 7. Update fields
+        menuItem.setName(request.getName());
+        menuItem.setPrice(request.getPrice());
+        menuItem.setCategory(request.getCategory());
+        menuItem.setDescription(request.getDescription());
+
+        // 8. Save and return updated entity
+        return menuItemRepository.save(menuItem);
     }
 
     /**
@@ -91,5 +165,15 @@ public class MenuItemService {
      */
     public void deleteMenuItem(Long id) {
         // TODO: Implement this method
+        if (id == null) {
+            throw new InvalidRequestException("MenuItem ID must not be null");
+        }
+
+        // 2. Fetch the menu
+        MenuItem menuItem = menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Menu not found"));
+
+        // 3. Delete the menu
+        menuRepository.delete(menuItem);
     }
 }

@@ -36,7 +36,24 @@ public class RestaurantService {
      */
     public Restaurant createRestaurant(RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate restaurant name
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new InvalidRequestException("Restaurant name cannot be empty");
+        }
+
+        // 2. Validate location
+        if (request.getLocation() == null || request.getLocation().isBlank()) {
+            throw new InvalidRequestException("Restaurant location cannot be empty");
+        }
+
+        // 3. Create new Restaurant object (ID must be null)
+        Restaurant restaurant = new Restaurant();
+        restaurant.setId(null); // Ensure new entity
+        restaurant.setName(request.getName());
+        restaurant.setLocation(request.getLocation());
+
+        // 4. Save and return
+        return restaurantRepository.save(restaurant);
     }
 
     /**
@@ -51,7 +68,14 @@ public class RestaurantService {
      */
     public Restaurant getRestaurantById(Long id) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate ID
+        if (id == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+
+        // 2. Fetch restaurant
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
     }
 
     /**
@@ -61,7 +85,13 @@ public class RestaurantService {
      */
     public List<Restaurant> getAllRestaurants() {
         // TODO: Implement this method
-        return null;
+        List<Restaurant> restaurants = restaurantRepository.findAll();
+
+        if (restaurants.isEmpty()) {
+            throw new ResourceNotFoundException("No restaurants found");
+        }
+
+        return restaurants;
     }
 
     /**
@@ -78,7 +108,36 @@ public class RestaurantService {
      */
     public Restaurant updateRestaurant(Long id, RestaurantRequest request) {
         // TODO: Implement this method
-        return null;
+        // 1. Validate ID
+        if (id == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+
+        // 2. Validate request
+        if (request == null) {
+            throw new InvalidRequestException("Restaurant request must not be null");
+        }
+
+        // 3. Validate restaurant name
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new InvalidRequestException("Restaurant name cannot be empty");
+        }
+
+        // 4. Validate location
+        if (request.getLocation() == null || request.getLocation().isBlank()) {
+            throw new InvalidRequestException("Restaurant location cannot be empty");
+        }
+
+        // 5. Fetch existing restaurant
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // 6. Update fields
+        restaurant.setName(request.getName());
+        restaurant.setLocation(request.getLocation());
+
+        // 7. Save and return updated entity
+        return restaurantRepository.save(restaurant);
     }
 
     /**
@@ -90,5 +149,16 @@ public class RestaurantService {
      */
     public void deleteRestaurant(Long id) {
         // TODO: Implement this method
+        // 1. Validate ID
+        if (id == null) {
+            throw new InvalidRequestException("Restaurant ID must not be null");
+        }
+
+        // 2. Fetch existing restaurant
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
+
+        // 3. Delete restaurant
+        restaurantRepository.delete(restaurant);
     }
 }
