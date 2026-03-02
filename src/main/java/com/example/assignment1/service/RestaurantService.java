@@ -159,6 +159,6 @@ public class RestaurantService {
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found"));
 
         // 3. Delete restaurant
-        restaurantRepository.delete(restaurant);
+        restaurantRepository.deleteById(restaurant.getId());
     }
 }

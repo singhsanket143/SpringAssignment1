@@ -76,7 +76,7 @@ public class MenuItemController {
     public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long id,
                                                    @RequestBody MenuItemRequest request) {
         // TODO: Implement this method
-        MenuItem item = menuItemService.updateMnuItem(id,request);
+        MenuItem item = menuItemService.updateMenuItem(id,request);
 
         return ResponseEntity.status(HttpStatus.OK).body(item);
     }

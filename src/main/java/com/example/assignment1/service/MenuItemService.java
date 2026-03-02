@@ -12,6 +12,7 @@ import com.example.assignment1.model.MenuItem;
 import com.example.assignment1.repository.MenuItemRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -44,7 +45,9 @@ public class MenuItemService {
         }
 
         // 2. Validate price
-        if (request.getPrice() == null || request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+        double price = request.getPrice();
+
+        if (price <= 0) {
             throw new InvalidRequestException("Menu item price must be greater than 0");
         }
 
@@ -59,6 +62,7 @@ public class MenuItemService {
         menuItem.setName(request.getName());
         menuItem.setPrice(request.getPrice());
         menuItem.setCategory(request.getCategory());
+        menuItem.setVegetarian(request.isVegetarian());
         menuItem.setDescription(request.getDescription()); // optional field
 
         // 5. Save and return
@@ -132,8 +136,9 @@ public class MenuItemService {
         }
 
         // 4. Validate price
-        if (request.getPrice() == null ||
-                request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+        double price = request.getPrice();
+
+        if (price <= 0) {
             throw new InvalidRequestException("Menu item price must be greater than 0");
         }
 
@@ -174,6 +179,6 @@ public class MenuItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Menu not found"));
 
         // 3. Delete the menu
-        menuRepository.delete(menuItem);
+        menuItemRepository.deleteById(menuItem.getId());
     }
 }

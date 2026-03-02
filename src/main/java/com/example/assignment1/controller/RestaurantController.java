@@ -87,7 +87,7 @@ public class RestaurantController {
     public ResponseEntity<Restaurant> updateRestaurant(@PathVariable Long id,
                                                        @RequestBody RestaurantRequest request) {
         // TODO: Implement this method
-        Restaurant restaurant = restaurantService.updateRestaurant(id,request)
+        Restaurant restaurant = restaurantService.updateRestaurant(id,request);
         return ResponseEntity.status(HttpStatus.OK).body(restaurant);
     }
 
