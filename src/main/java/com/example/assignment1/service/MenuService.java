@@ -1,5 +1,12 @@
 package com.example.assignment1.service;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
 import com.example.assignment1.dto.MenuRequest;
 import com.example.assignment1.dto.MenuResponse;
 import com.example.assignment1.exception.DuplicateResourceException;
@@ -9,11 +16,6 @@ import com.example.assignment1.model.Menu;
 import com.example.assignment1.model.MenuItem;
 import com.example.assignment1.model.Restaurant;
 import com.example.assignment1.repository.MenuRepository;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import org.springframework.stereotype.Service;
 
 @Service
 public class MenuService {
@@ -66,20 +68,22 @@ public class MenuService {
       .getMenuItemIds()
       .forEach(menuItemId -> this.menuItemService.getMenuItemById(menuItemId));
 
-    this.menuRepository.findByRestaurantIdAndDateAndMealType(
-      request.getRestaurantId(),
-      request.getDate(),
-      request.getMealType()
-    ).orElseThrow(() ->
-      new DuplicateResourceException(
+    if (
+      this.menuRepository.findByRestaurantIdAndDateAndMealType(
+          request.getRestaurantId(),
+          request.getDate(),
+          request.getMealType()
+        ).isPresent()
+    ) {
+      throw new DuplicateResourceException(
         "Menu already exists for restaurant " +
           request.getRestaurantId() +
           " on " +
           request.getDate() +
           " for " +
           request.getMealType()
-      )
-    );
+      );
+    }
 
     Menu menu = populateMenu(request, null);
 
