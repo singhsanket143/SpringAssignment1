@@ -33,7 +33,8 @@ public class MenuItemController {
     @PostMapping
     public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        MenuItem createdMenuItem = menuItemService.createMenuItem(request);
+        return new ResponseEntity<>(createdMenuItem, HttpStatus.CREATED);
     }
 
     /**
@@ -45,7 +46,7 @@ public class MenuItemController {
     @GetMapping
     public ResponseEntity<List<MenuItem>> getAllMenuItems() {
         // TODO: Implement this method
-        return null;
+        return new ResponseEntity<>(menuItemService.getAllMenuItems(), HttpStatus.OK);
     }
 
     /**
@@ -57,7 +58,7 @@ public class MenuItemController {
     @GetMapping("/{id}")
     public ResponseEntity<MenuItem> getMenuItemById(@PathVariable Long id) {
         // TODO: Implement this method
-        return null;
+        return new ResponseEntity<>(menuItemService.getMenuItemById(id), HttpStatus.OK);
     }
 
     /**
@@ -70,7 +71,7 @@ public class MenuItemController {
     public ResponseEntity<MenuItem> updateMenuItem(@PathVariable Long id,
                                                    @RequestBody MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        return new ResponseEntity<>(menuItemService.updateMenuItem(id, request), HttpStatus.OK);
     }
 
     /**
@@ -82,6 +83,7 @@ public class MenuItemController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
         // TODO: Implement this method
-        return null;
+        menuItemService.deleteMenuItem(id);
+        return ResponseEntity.noContent().build();
     }
 }
