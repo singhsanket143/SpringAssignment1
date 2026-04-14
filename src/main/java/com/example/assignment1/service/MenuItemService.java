@@ -38,7 +38,17 @@ public class MenuItemService {
      */
     public MenuItem createMenuItem(MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        if(request.getName() == null || request.getName().isEmpty()) {
+            throw new InvalidRequestException("Menu item name cannot be empty");
+        }
+        if(request.getPrice() <= 0) {
+            throw new InvalidRequestException("Menu item price must be greater than 0");
+        }
+        if(request.getCategory() == null) {
+            throw new InvalidRequestException("Menu item category cannot be null");
+        }
+        MenuItem menuItem = new MenuItem(null, request.getName(), request.getDescription(), request.getPrice(), request.isVegetarian(), request.getCategory());
+        return menuItemRepository.save(menuItem);
     }
 
     /**
@@ -51,7 +61,7 @@ public class MenuItemService {
      */
     public MenuItem getMenuItemById(Long id) {
         // TODO: Implement this method
-        return null;
+        return menuItemRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + id));
     }
 
     /**
@@ -61,7 +71,11 @@ public class MenuItemService {
      */
     public List<MenuItem> getAllMenuItems() {
         // TODO: Implement this method
-        return null;
+        List<MenuItem> menuItems = menuItemRepository.findAll();
+        if(menuItems.isEmpty()) {
+            return List.of();
+        }
+        return menuItems;
     }
 
     /**
@@ -79,7 +93,23 @@ public class MenuItemService {
      */
     public MenuItem updateMenuItem(Long id, MenuItemRequest request) {
         // TODO: Implement this method
-        return null;
+        MenuItem menuItem = getMenuItemById(id); // This will throw if not found
+        if(request.getName() == null || request.getName().isEmpty()) {
+            throw new InvalidRequestException("Menu item name cannot be empty..");
+        }
+        if(request.getPrice() <= 0) {
+            throw new InvalidRequestException("Menu item price must be greater than 0");
+        }
+        if(request.getCategory() == null) {
+            throw new InvalidRequestException("Menu item category cannot be null");
+        }
+        menuItem.setName(request.getName());
+        menuItem.setDescription(request.getDescription());
+        menuItem.setPrice(request.getPrice());
+        menuItem.setVegetarian(request.isVegetarian());
+        menuItem.setCategory(request.getCategory());
+        return menuItemRepository.save(menuItem);
+
     }
 
     /**
@@ -91,5 +121,7 @@ public class MenuItemService {
      */
     public void deleteMenuItem(Long id) {
         // TODO: Implement this method
+        getMenuItemById(id); // This will throw if not found
+        menuItemRepository.deleteById(id);
     }
 }
